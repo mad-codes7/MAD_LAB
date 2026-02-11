@@ -36,7 +36,7 @@ class RegisterPageState extends State<RegisterPage>{
       ),
       body:Center(
         child: Column(
-          mainAxisAlignment: .center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Padding(
               padding: const EdgeInsets.all(10.0),
