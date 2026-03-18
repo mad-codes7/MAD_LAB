@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:login_register/content.dart';
 import 'package:login_register/register_page.dart';
 import 'package:login_register/utility.dart';
+import 'package:login_register/product_view.dart';
 
 void main() {
   runApp(const MyApp());
@@ -107,112 +108,146 @@ class _MyHomePageState extends State<MyHomePage> {
         title: Text(widget.title),
       ),
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: ValueListenableBuilder<bool>(
-                valueListenable: _userIDError,
-                builder: (context, errorEnabled, child) {
-                  return ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: _userID,
-                    builder: (context, value, child) {
-                      _userIDErrorText =
-                          errorEnabled ? _setUserIDErrorText(value.text) : null;
-                      return TextField(
-                        controller: _userID,
-                        onChanged: !errorEnabled
-                            ? (value) {
-                                _userIDError.value = true;
-                              }
-                            : null,
-                        decoration: InputDecoration(
-                          labelText: 'User ID',
-                          labelStyle:
-                              const TextStyle(fontWeight: FontWeight.bold),
-                          errorText: _userIDErrorText,
-                          hintText: 'dhiraj.jadhav@vit.edu',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(30),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(10.0),
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: _userIDError,
+                  builder: (context, errorEnabled, child) {
+                    return ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _userID,
+                      builder: (context, value, child) {
+                        _userIDErrorText =
+                            errorEnabled ? _setUserIDErrorText(value.text) : null;
+                        return TextField(
+                          controller: _userID,
+                          onChanged: !errorEnabled
+                              ? (value) {
+                                  _userIDError.value = true;
+                                }
+                              : null,
+                          decoration: InputDecoration(
+                            labelText: 'User ID',
+                            labelStyle:
+                                const TextStyle(fontWeight: FontWeight.bold),
+                            errorText: _userIDErrorText,
+                            hintText: 'dhiraj.jadhav@vit.edu',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  );
-                },
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: ValueListenableBuilder<bool>(
-                valueListenable: _passwordError,
-                builder: (context, errorEnabled, child) {
-                  return ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: _password,
-                    builder: (context, value, child) {
-                      _passwordErrorText =
-                          errorEnabled ? _setPasswordErrorText(value.text) : null;
-                      return ValueListenableBuilder<bool>(
-                        valueListenable: _isPasswordObscure,
-                        builder: (context, isObscure, child) {
-                          return TextField(
-                            obscureText: isObscure,
-                            controller: _password,
-                            onChanged: !errorEnabled
-                                ? (value) {
-                                    _passwordError.value = true;
-                                  }
-                                : null,
-                            decoration: InputDecoration(
-                              suffixIcon: IconButton(
-                                onPressed: () {
-                                  _isPasswordObscure.value =
-                                      !_isPasswordObscure.value;
-                                },
-                                icon: Icon(
-                                  isObscure
-                                      ? Icons.visibility
-                                      : Icons.visibility_off,
+              Padding(
+                padding: const EdgeInsets.all(10.0),
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: _passwordError,
+                  builder: (context, errorEnabled, child) {
+                    return ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _password,
+                      builder: (context, value, child) {
+                        _passwordErrorText =
+                            errorEnabled ? _setPasswordErrorText(value.text) : null;
+                        return ValueListenableBuilder<bool>(
+                          valueListenable: _isPasswordObscure,
+                          builder: (context, isObscure, child) {
+                            return TextField(
+                              obscureText: isObscure,
+                              controller: _password,
+                              onChanged: !errorEnabled
+                                  ? (value) {
+                                      _passwordError.value = true;
+                                    }
+                                  : null,
+                              decoration: InputDecoration(
+                                suffixIcon: IconButton(
+                                  onPressed: () {
+                                    _isPasswordObscure.value =
+                                        !_isPasswordObscure.value;
+                                  },
+                                  icon: Icon(
+                                    isObscure
+                                        ? Icons.visibility
+                                        : Icons.visibility_off,
+                                  ),
+                                ),
+                                label: const Text(
+                                  'Password',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                errorText: _passwordErrorText,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(30),
                                 ),
                               ),
-                              label: const Text(
-                                'Password',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              errorText: _passwordErrorText,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: 200,
+                child: ElevatedButton(
+                    onPressed: validate, child: const Text('Login')),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: 200,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const RegisterPage()),
+                    );
+                  },
+                  child: const Text('Sign Up'),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: 200,
+                child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blueAccent,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const ProductView()),
                       );
                     },
-                  );
-                },
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.shopping_bag),
+                        SizedBox(width: 8),
+                        Text("Products Section"),
+                      ],
+                    )),
               ),
-            ),
-            ElevatedButton(
-                onPressed: validate, child: const Text('Login')),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const RegisterPage()),
-                );
-              },
-              child: const Text('Sign Up'),
-            ),
-            ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context)
-                      .push(MaterialPageRoute(builder: (context) {
-                    return Content();
-                  }));
-                },
-                child: const Text("content"))
-          ],
+              const SizedBox(height: 10),
+              TextButton(
+                  onPressed: () {
+                    Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (context) {
+                      return Content();
+                    }));
+                  },
+                  child: const Text("View Content"))
+            ],
+          ),
         ),
       ),
     );
