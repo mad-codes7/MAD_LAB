@@ -233,7 +233,7 @@ class _MyHomePageState extends State<MyHomePage> {
                       children: [
                         Icon(Icons.shopping_bag),
                         SizedBox(width: 8),
-                        Text("Products Section"),
+                        Text("FakeStore API"),
                       ],
                     )),
               ),
