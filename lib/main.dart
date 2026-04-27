@@ -1,27 +1,54 @@
 import 'package:flutter/material.dart';
-import 'package:login_register/content.dart';
+import 'package:login_register/configurations.dart';
 import 'package:login_register/register_page.dart';
 import 'package:login_register/utility.dart';
-import 'package:login_register/product_view.dart';
+import 'package:login_register/home_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+
+  // Load any registered users saved from previous sessions
+  final savedUsers = prefs.getStringList('registered_users') ?? [];
+  for (final entry in savedUsers) {
+    final parts = entry.split('|');
+    if (parts.length == 2) {
+      final userId = parts[0];
+      final password = parts[1];
+      final alreadyExists = Configurations.credentials
+          .any((c) => c['userid'] == userId);
+      if (!alreadyExists) {
+        Configurations.credentials.add({'userid': userId, 'password': password});
+      }
+    }
+  }
+
+  final isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
+  runApp(MyApp(initialRoute: isLoggedIn ? '/home' : '/'));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final String initialRoute;
+  const MyApp({super.key, this.initialRoute = '/'});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
       ),
-      home: const MyHomePage(title: 'Login'),
+      initialRoute: initialRoute,
+      routes: {
+        '/': (context) => const MyHomePage(title: 'Login'),
+        '/home': (context) => const HomePage(),
+      },
     );
   }
 }
+
+
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
@@ -55,13 +82,10 @@ class _MyHomePageState extends State<MyHomePage> {
         userId: _userID.text.trim(),
         password: _password.text.trim(),
       )) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Center(child: Text("SUCCESS")),
-            backgroundColor: Colors.green,
-            behavior: SnackBarBehavior.floating,
-          ),
+        SharedPreferences.getInstance().then(
+          (prefs) => prefs.setBool('isLoggedIn', true),
         );
+        Navigator.pushReplacementNamed(context, '/home');
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -214,38 +238,6 @@ class _MyHomePageState extends State<MyHomePage> {
                   child: const Text('Sign Up'),
                 ),
               ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: 200,
-                child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blueAccent,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => const ProductView()),
-                      );
-                    },
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.shopping_bag),
-                        SizedBox(width: 8),
-                        Text("FakeStore API"),
-                      ],
-                    )),
-              ),
-              const SizedBox(height: 10),
-              TextButton(
-                  onPressed: () {
-                    Navigator.of(context)
-                        .push(MaterialPageRoute(builder: (context) {
-                      return Content();
-                    }));
-                  },
-                  child: const Text("View Content"))
             ],
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:login_register/configurations.dart';
 import 'package:login_register/utility.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -48,6 +49,12 @@ class RegisterPageState extends State<RegisterPage> {
         Configurations.credentials.add({
           'userid': _userIDController.text,
           'password': _passwordController.text
+        });
+        // Persist to SharedPreferences
+        SharedPreferences.getInstance().then((prefs) {
+          final saved = prefs.getStringList('registered_users') ?? [];
+          saved.add('${_userIDController.text}|${_passwordController.text}');
+          prefs.setStringList('registered_users', saved);
         });
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
